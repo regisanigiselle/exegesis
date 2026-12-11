@@ -237,6 +237,18 @@ Promise.all(['verbs.json','vocab.json','bg.json'].map(f=>fetch(f).then(r=>{if(!r
 })();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<div id="ver" style="text-align:center;font-size:12px;color:var(--soft);padding:18px 0 28px">Version: 11 Dec 2026</div>
+<div id="upd" role="status" style="display:none;position:fixed;left:12px;right:12px;bottom:16px;z-index:50;background:var(--band);color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)">
+<span>A new version has been downloaded.</span> <button id="updbtn" style="margin-left:8px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600">Load it</button></div>
+<script>
+if("serviceWorker" in navigator)addEventListener("load",()=>{
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;
+      w.addEventListener("statechange",()=>{if(w.state==="activated"&&navigator.serviceWorker.controller&&sessionStorage.getItem("had-sw"))document.getElementById("upd").style.display="block"})});
+    if(navigator.serviceWorker.controller)sessionStorage.setItem("had-sw","1");
+  }).catch(()=>{});
+});
+document.getElementById("updbtn").onclick=()=>location.reload();
+</script>
 </body>
 </html>
