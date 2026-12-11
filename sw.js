@@ -1,5 +1,5 @@
-const V='exegesis-v2';
-const FILES=['./','index.html','manifest.json','verbs.json','vocab.json','bg.json',
+const V='exegesis-v3';
+const FILES=['./','index.html','manifest.json','verbs.json','vocab.json','bg.json','text.json',
  'icon-192.png','icon-512.png',
  'fonts/hebrew-400.woff2','fonts/hebrew-600.woff2',
  'fonts/inter-400.woff2','fonts/inter-500.woff2','fonts/inter-600.woff2','fonts/inter-700.woff2'];

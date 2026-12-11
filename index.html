@@ -27,7 +27,7 @@ header .top{max-width:760px;margin:auto;display:flex;align-items:baseline;justif
 header h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
 header .stat{font-size:13px;opacity:.85}
 nav{max-width:760px;margin:10px auto 0;display:flex;gap:4px}
-nav button{flex:1;background:none;border:0;color:#cfcbff;padding:12px 6px;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav button{flex:1;background:none;border:0;color:#cfcbff;padding:12px 2px;font-weight:600;font-size:15px;border-bottom:3px solid transparent;min-height:44px}
 nav button[aria-selected=true]{color:#fff;border-color:#a99eff}
 main{max-width:760px;margin:auto;padding:14px 16px 40px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
@@ -39,7 +39,7 @@ main{max-width:760px;margin:auto;padding:14px 16px 40px}
 .loading{color:var(--soft);padding:40px 0;text-align:center}
 </style>
 <header><div class="top"><h1>Exegesis exam drills</h1><span class="stat" id="stat"></span></div>
-<nav role="tablist"><button role="tab" id="t-parse" aria-selected="true">Parse</button><button role="tab" id="t-vocab" aria-selected="false">Vocabulary</button><button role="tab" id="t-bg" aria-selected="false">Background</button></nav></header>
+<nav role="tablist"><button role="tab" id="t-parse" aria-selected="true">Parse</button><button role="tab" id="t-vocab" aria-selected="false">Vocabulary</button><button role="tab" id="t-bg" aria-selected="false">Background</button><button role="tab" id="t-text" aria-selected="false">Text</button></nav></header>
 
 <style>
 .card{border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:12px}
@@ -71,6 +71,31 @@ main{max-width:760px;margin:auto;padding:14px 16px 40px}
 .bgq{font-size:21px;font-weight:700;line-height:1.3;margin:6px 0}
 .bgt{font-size:13px;color:var(--soft)}
 .hint{font-size:13px;color:var(--soft);margin-top:8px}
+</style>
+<style>
+.tx{font-size:27px;line-height:2.05;text-align:right;margin:4px 0 0;word-spacing:.08em}
+.tx .vn{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;color:var(--acc);vertical-align:super;margin:0 2px 0 6px;direction:ltr;unicode-bidi:isolate}
+.tx .w{cursor:pointer;border-radius:6px;padding:0 1px;-webkit-tap-highlight-color:transparent}
+.tx .w:hover{background:var(--chip)}
+.tx .w.on{background:light-dark(#fff0a8,#5a4b00)}
+.tx .w:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.tx .k{color:var(--soft);font-size:.8em}
+.tx sup{font-family:Inter,system-ui,sans-serif;font-size:10px;color:var(--soft);font-weight:700}
+.chips.small button{padding:6px 11px;min-height:36px;font-size:13px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.18);border-radius:18px 18px 0 0;max-height:62dvh;overflow:auto}
+.sheet .in{max-width:760px;margin:auto;padding:12px 16px 22px}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet .hw{font-size:36px;line-height:1.3}
+.sheet .x{border:1px solid var(--line);background:var(--chip);border-radius:999px;width:44px;height:44px;font-size:20px;flex:none}
+.seg{display:grid;grid-template-columns:84px 1fr;gap:2px 14px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.seg .sh{font-size:26px;grid-row:span 3;text-align:right}
+.seg .an{font-weight:600;font-size:15px}
+.seg .lx{font-size:14px;color:var(--soft)}
+.seg .gl{font-size:16px}
+.seg .all{font-size:13px;color:var(--soft)}
+.seg .all summary{cursor:pointer;min-height:32px}
+.kq{font-size:13px;color:var(--soft);margin-top:2px}
+body.sheet-open main{padding-bottom:62dvh}
 </style>
 <main id="main"><div class="loading" id="load">Loading drills…</div></main>
 
@@ -112,8 +137,9 @@ function stats(){
 
 /* ---------- tabs ---------- */
 let tab='parse';
-for(const t of ['parse','vocab','bg'])$('#t-'+t).addEventListener('click',()=>{tab=t;for(const u of ['parse','vocab','bg'])$('#t-'+u).setAttribute('aria-selected',u===t);render()});
-function render(){if(!V)return;({parse:renderParse,vocab:renderVocab,bg:renderBg})[tab]()}
+const TABS=['parse','vocab','bg','text'];
+for(const t of TABS)$('#t-'+t).addEventListener('click',()=>{tab=t;for(const u of TABS)$('#t-'+u).setAttribute('aria-selected',u===t);closeSheet();render()});
+function render(){if(!V)return;({parse:renderParse,vocab:renderVocab,bg:renderBg,text:renderText})[tab]()}
 
 /* ---------- parsing drill ---------- */
 let pBooks=new Set(BOOKS),cur=null,ans={},checked=false,rootOpts=[];
@@ -216,6 +242,133 @@ function renderBg(){
   else{$('#knew').addEventListener('click',()=>{mark('bg',bKey(c),true);nextBg()});$('#miss').addEventListener('click',()=>{mark('bg',bKey(c),false);nextBg()})}
 }
 
+
+/* ---------- Hebrew text with tap-to-parse ---------- */
+const CHS={Gen:[1,2,3,4,5],Exod:[17,18,19,20],Deut:[6,7,30],Ps:[1,2,3,4,5,124],Prov:[2,5,7],Jer:[30,31,32,33],Ezek:[14,15,16,17,18]};
+let T=null,tLoading=false,tChap=null,tAcc=false,tSel=null;
+try{tChap=localStorage.getItem('exg-text-ch');tAcc=localStorage.getItem('exg-text-acc')==='1'}catch(e){}
+if(!tChap)tChap='Gen 1';
+const LEXI={};
+const ACCENTS=/[֑-ֽ֯׀]/g;
+const GN={m:'masc.',f:'fem.',c:'common',b:'masc./fem.'},NU={s:'sing.',p:'pl.',d:'dual'},ST={a:'absolute',c:'construct',d:'determined'};
+const SUF={'1cs':'my, me','2ms':'your, you (m.s.)','2fs':'your, you (f.s.)','3ms':'his, him, its','3fs':'her, its','1cp':'our, us','2mp':'your, you (m.pl.)','2fp':'your, you (f.pl.)','3mp':'their, them (m.)','3fp':'their, them (f.)'};
+const OSTEM={q:'Qal',N:'Niphal',p:'Piel',P:'Pual',h:'Hiphil',H:'Hophal',t:'Hithpael',o:'Polel',O:'Polal',r:'Hithpolel',m:'Poel',M:'Poal',k:'Palel',K:'Pulal',Q:'Qal passive',l:'Pilpel',L:'Polpal',f:'Hithpalpel',v:'Hishtaphel',i:'Pilel'};
+const OCONJ={p:'Qatal',q:'Weqatal',i:'Yiqtol',j:'Jussive',h:'Cohortative',w:'Wayyiqtol',v:'Imperative',r:'Participle',s:'Passive participle',a:'Inf. Abs.',c:'Inf. Cstr.'};
+const ABBR={Qal:'Qal',Niphal:'Ni.',Piel:'Pi.',Pual:'Pu.',Hiphil:'Hi.',Hophal:'Ho.',Hithpael:'Hith.',Hishtaphel:'Hishtaphel',Polel:'Polel',Hithpolel:'Hithpolel'};
+const STEMLABELS=new Set(['Qal','Ni.','Pi.','Pu.','Hi.','Ho.','Hith.','Polel','Hithpolel','Hishtaphel','Poel','Palel']);
+const gns=(g,n)=>[GN[g],NU[n]].filter(Boolean).join(' ');
+function analyse(m,vp){
+  const t=m[0],u=m[1]||'';
+  if(t==='V'){
+    let stem,conj,p,g,n,note='',st='';
+    if(vp){[stem,conj,p,g,n,note]=vp.split('|');if(note)note=note.replace(/[()]/g,'')}
+    else{stem=OSTEM[u]||u;conj=OCONJ[m[2]]||'';const r=m.slice(3);if('rs'.includes(m[2])){g=r[0];n=r[1]}else if(!'ac'.includes(m[2])){p=r[0];g=r[1];n=r[2]}}
+    if('rs'.includes(m[2])&&m[5])st=ST[m[5]]||'';
+    const pgn=(p||'')+(g||'')+(n||'');
+    return {txt:`${stem} ${conj}${pgn?' '+pgn:''}${st?' · '+st:''}`,note:note?`${note} (drilled as ${stem})`:'',stem:note||stem,verb:true};
+  }
+  if(t==='N'){const k={c:'noun',g:'gentilic noun',p:'proper noun'}[u]||'noun';return {txt:[k,gns(m[2],m[3]),ST[m[4]]].filter(Boolean).join(' · ')}}
+  if(t==='A'){const k={a:'adjective',c:'number (cardinal)',o:'number (ordinal)',g:'gentilic adjective'}[u]||'adjective';return {txt:[k,gns(m[2],m[3]),ST[m[4]]].filter(Boolean).join(' · ')}}
+  if(t==='P'){const k={d:'demonstrative pronoun',f:'indefinite pronoun',i:'interrogative pronoun',p:'personal pronoun',r:'relative pronoun'}[u]||'pronoun';const r=u==='p'?m.slice(2,5):'';return {txt:k+(r?' '+r:(m[3]?' · '+gns(m[2],m[3]):''))}}
+  if(t==='S'){if(u==='p')return {txt:'pronominal suffix '+m.slice(2,5),suf:SUF[m.slice(2,5)]||''};return {txt:{d:'directional ה (“toward”)',h:'paragogic ה',n:'paragogic נ'}[u]||'suffix'}}
+  if(t==='R')return {txt:u==='d'?'preposition + article':'preposition'};
+  if(t==='C')return {txt:'conjunction'};
+  if(t==='D')return {txt:'adverb'};
+  if(t==='T')return {txt:{a:'particle of affirmation',d:'definite article',e:'particle of exhortation',i:'interrogative particle',j:'interjection',m:'demonstrative particle',n:'negative particle',o:'direct-object marker',r:'relative particle'}[u]||'particle'};
+  return {txt:m};
+}
+function refsIn(str){
+  const out=new Set();let book=null,ch=null;
+  for(const tok of str.split(/[;,]\s*/)){
+    const m=tok.match(/(Gen|Exod|Deut|Ps|Prov|Jer|Ezek)\s+(\d+):(\d+)(?:-(\d+))?|^\s*(\d+):(\d+)(?:-(\d+))?|^\s*(\d+)(?:-(\d+))?\s*\)?$/);
+    if(!m)continue;
+    let a,b;
+    if(m[1]){book=m[1];ch=+m[2];a=+m[3];b=+(m[4]||m[3])}
+    else if(m[5]){ch=+m[5];a=+m[6];b=+(m[7]||m[6])}
+    else if(m[8]&&book&&ch){a=+m[8];b=+(m[9]||m[8])}else continue;
+    for(let v=a;v<=b&&v-a<40;v++)out.add(`${book} ${ch}:${v}`);
+  }
+  return out;
+}
+function senses(g){
+  const parts=[];let depth=0,cur='';
+  for(const c of g){if(c==='(')depth++;if(c===')')depth--;if(c===';'&&depth===0){parts.push(cur.trim());cur=''}else cur+=c}
+  if(cur.trim())parts.push(cur.trim());
+  let stem='';
+  return parts.map(p=>{const f=p.split(' ')[0];if(STEMLABELS.has(f))stem=f;return {text:p,stem,refs:refsIn(p)}});
+}
+const stripRefs=s=>s.replace(/\s*\((?:[^()]*\d+:\d+[^()]*)\)/g,'').trim();
+function glossFor(lex,ref,a){
+  const e=LEXI[lex];if(!e)return null;
+  const ss=senses(e[2]);let pick=ss.find(x=>x.refs.has(ref));
+  if(!pick&&a.verb){const ab=ABBR[a.stem]||a.stem;pick=ss.find(x=>x.stem===ab)}
+  if(!pick)pick=ss[0];
+  let t=stripRefs(pick.text);
+  if(a.verb&&pick.stem&&!t.startsWith(pick.stem))t=pick.stem+' '+t;
+  return {cit:e[0],pos:e[1],here:t,all:e[2],multi:ss.length>1};
+}
+function wordText(segs){return segs.map(s=>s[0]).join('')}
+function renderText(){
+  if(!T){
+    $('#main').innerHTML='<div class="loading">Loading the text…</div>';
+    if(!tLoading){tLoading=true;fetch('text.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{T=j;for(const e of W)LEXI[e[6]]=e;if(tab==='text')renderText()}).catch(()=>{tLoading=false;if(tab==='text')$('#main').innerHTML='<p class="loading">The text could not load. Check your connection and try again.</p>'})}
+    return;
+  }
+  const [bk,c]=tChap.split(' ');
+  const verses=T[tChap]||[];
+  let html='';
+  for(const [vs,ws] of verses){
+    html+=`<span class="vn">${vs}</span>`;
+    ws.forEach((w,i)=>{
+      let t=wordText(w[2]);if(!tAcc)t=t.replace(ACCENTS,'');
+      const id=`${vs}.${i}`,on=tSel===id?' on':'';
+      const after=w[1].includes('־')?w[1]:(w[1]?w[1]+' ':' ');
+      const aft=tAcc?after:after.replace(ACCENTS,'');
+      if(w[0]==='k')html+=`<span class="w k${on}" role="button" tabindex="0" data-id="${id}" aria-label="ketiv">${esc(t)}</span><sup>K</sup> `;
+      else if(w[0]==='q')html+=`[<span class="w${on}" role="button" tabindex="0" data-id="${id}">${esc(t)}</span><sup>Q</sup>]${esc(aft)}`;
+      else html+=`<span class="w${on}" role="button" tabindex="0" data-id="${id}">${esc(t)}</span>${esc(aft)}`;
+    });
+  }
+  $('#main').innerHTML=`
+  <div class="chips" id="tb">${BOOKS.map(b=>`<button aria-pressed="${b===bk}" data-b="${b}">${b}</button>`).join('')}</div>
+  <div class="chips small" id="tc">${CHS[bk].map(n=>`<button aria-pressed="${String(n)===c}" data-c="${n}">${bk} ${n}</button>`).join('')}</div>
+  <div class="row-opt"><label><input type="checkbox" id="ta" ${tAcc?'checked':''}> Show accents</label><span>Tap a word for its parsing and meaning.</span></div>
+  <div class="tx he" id="tx" lang="he">${html}</div>`;
+  $('#tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setChap(b.dataset.b+' '+CHS[b.dataset.b][0])});
+  $('#tc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setChap(bk+' '+b.dataset.c)});
+  $('#ta').addEventListener('change',e=>{tAcc=e.target.checked;try{localStorage.setItem('exg-text-acc',tAcc?'1':'0')}catch(_){}renderText();if(tSel)openSheet(tSel)});
+  const tx=$('#tx');
+  const act=e=>{const w=e.target.closest('.w');if(!w)return;tSel=w.dataset.id;for(const x of tx.querySelectorAll('.w.on'))x.classList.remove('on');w.classList.add('on');openSheet(tSel)};
+  tx.addEventListener('click',act);
+  tx.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e)}});
+}
+function setChap(ch){tChap=ch;tSel=null;closeSheet();try{localStorage.setItem('exg-text-ch',ch)}catch(e){}renderText();scrollTo(0,0)}
+function openSheet(id){
+  const [vs,i]=id.split('.').map(Number);
+  const v=(T[tChap]||[]).find(x=>x[0]===vs);if(!v)return;
+  const w=v[1][i];const ref=`${tChap}:${vs}`;
+  let word=wordText(w[2]);if(!tAcc)word=word.replace(ACCENTS,'');
+  const rows=w[2].map(sg=>{
+    const [st,m,lex,vp]=sg;const a=analyse(m,vp);
+    let segT=tAcc?st:st.replace(ACCENTS,'');
+    let lx='',gl='',all='';
+    if(m[0]==='S'){gl=a.suf?esc(a.suf):''}
+    else{const g=glossFor(lex,ref,a);if(g){const bare=x=>x.replace(/[\u0591-\u05C7]/g,'');if(!(bare(g.cit)===bare(st)&&bare(st).length<=2))lx=`<span class="he">${esc(g.cit)}</span>`;gl=esc(g.here);if(g.multi)all=`<details class="all"><summary>All meanings</summary>${esc(g.all)}</details>`}}
+    return `<div class="seg"><div class="sh he">${esc(segT)||'—'}</div><div class="an">${esc(a.txt)}${a.note?` <span class="lx">· ${esc(a.note)}</span>`:''}</div>${lx?`<div class="lx">${lx}</div>`:'<div></div>'}<div class="gl">${gl}${all}</div></div>`;
+  }).join('');
+  let kq='';
+  if(w[0]==='k')kq='<div class="kq">Ketiv (written form). The qere (form read) follows it in brackets.</div>';
+  if(w[0]==='q')kq='<div class="kq">Qere (form read), replacing the written ketiv before it.</div>';
+  let sh=$('#sheet');
+  if(!sh){sh=document.createElement('div');sh.id='sheet';sh.className='sheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Word analysis');document.body.appendChild(sh)}
+  sh.innerHTML=`<div class="in"><div class="hd"><div><div class="ref">${esc(ref)}</div><div class="hw he">${esc(word)}</div></div><button class="x" id="sx" aria-label="Close">✕</button></div>${kq}${rows}</div>`;
+  document.body.classList.add('sheet-open');
+  const el=document.querySelector(`.tx .w[data-id="${id}"]`);if(el){const r=el.getBoundingClientRect(),limit=innerHeight-sh.offsetHeight-16;if(r.bottom>limit||r.top<0)scrollBy({top:r.top-Math.max(80,limit/2-r.height),behavior:'smooth'})}
+  $('#sx').addEventListener('click',()=>{closeSheet();const o=document.querySelector('.tx .w.on');if(o)o.classList.remove('on');tSel=null});
+}
+function closeSheet(){const sh=$('#sheet');if(sh)sh.remove();document.body.classList.remove('sheet-open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet')){closeSheet();tSel=null;const o=document.querySelector('.tx .w.on');if(o)o.classList.remove('on')}});
+
 /* ---------- load ---------- */
 Promise.all(['verbs.json','vocab.json','bg.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})))
 .then(([v,w,b])=>{V=v;W=w;B=b;stats();nextVerb()})
@@ -237,7 +390,7 @@ Promise.all(['verbs.json','vocab.json','bg.json'].map(f=>fetch(f).then(r=>{if(!r
 })();
 }
 </script>
-<div id="ver" style="text-align:center;font-size:12px;color:var(--soft);padding:18px 0 28px">Version: 11 Dec 2026</div>
+<div id="ver" style="text-align:center;font-size:12px;color:var(--soft);padding:18px 0 28px">Version: 11 Dec 2026 (b)</div>
 <div id="upd" role="status" style="display:none;position:fixed;left:12px;right:12px;bottom:16px;z-index:50;background:var(--band);color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25)">
 <span>A new version has been downloaded.</span> <button id="updbtn" style="margin-left:8px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600">Load it</button></div>
 <script>
