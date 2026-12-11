@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exegesis exam drills</title>
+<meta name="claude:search" content="A phone study app for a Biblical Hebrew exegesis exam on thirty Old Testament chapters. It drills verb parsing with tappable stem, conjugation, person, gender, number and root buttons that turn green or red, shows each form in its verse, and has vocabulary and background flashcards that bring missed items back more often. Looks like a clean mobile flashcard trainer with large pointed Hebrew.">
+<style>@font-face{font-family:"Noto Serif Hebrew";font-weight:400;font-display:swap;src:url(fonts/hebrew-400.woff2) format("woff2")}@font-face{font-family:"Noto Serif Hebrew";font-weight:600;font-display:swap;src:url(fonts/hebrew-600.woff2) format("woff2")}@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/inter-400.woff2) format("woff2")}@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(fonts/inter-500.woff2) format("woff2")}@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/inter-600.woff2) format("woff2")}@font-face{font-family:"Inter";font-weight:700;font-display:swap;src:url(fonts/inter-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121128);--ink:light-dark(#17152e,#eceaff);--soft:light-dark(#5b5878,#aeabcf);--band:#23205a;--band-ink:#ffffff;--chip:light-dark(#eeedf8,#24224a);--line:light-dark(#dcdaf0,#34325e);--acc:#5b4bff;--ok:#178a4c;--okbg:light-dark(#dff5e8,#123a25);--bad:#c62f3a;--badbg:light-dark(#fde3e5,#46161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.he{font-family:"Noto Serif Hebrew","SBL Hebrew","Times New Roman",serif;direction:rtl;unicode-bidi:isolate}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#23205a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<style>
+header{background:var(--band);color:var(--band-ink);padding:14px 16px 0}
+header .top{max-width:760px;margin:auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+header .stat{font-size:13px;opacity:.85}
+nav{max-width:760px;margin:10px auto 0;display:flex;gap:4px}
+nav button{flex:1;background:none;border:0;color:#cfcbff;padding:12px 6px;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav button[aria-selected=true]{color:#fff;border-color:#a99eff}
+main{max-width:760px;margin:auto;padding:14px 16px 40px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chips button{flex:none;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.row-opt{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:10px}
+.row-opt label{display:flex;gap:6px;align-items:center;min-height:44px}
+.row-opt input{width:20px;height:20px;accent-color:var(--acc)}
+.loading{color:var(--soft);padding:40px 0;text-align:center}
+</style>
+<header><div class="top"><h1>Exegesis exam drills</h1><span class="stat" id="stat"></span></div>
+<nav role="tablist"><button role="tab" id="t-parse" aria-selected="true">Parse</button><button role="tab" id="t-vocab" aria-selected="false">Vocabulary</button><button role="tab" id="t-bg" aria-selected="false">Background</button></nav></header>
+
+<style>
+.card{border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:12px}
+.ref{font-size:14px;color:var(--soft);font-weight:600}
+.form{font-size:56px;line-height:1.25;text-align:center;margin:6px 0 10px}
+.strip{border-radius:12px;padding:12px 14px;min-height:52px;font-weight:600;font-size:17px;background:var(--chip);border:2px solid transparent;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.strip.ok{background:var(--okbg);border-color:var(--ok)}
+.strip.bad{background:var(--badbg);border-color:var(--bad)}
+.strip .ph{color:var(--soft);font-weight:400}
+.strip .x{color:var(--bad);text-decoration:line-through}
+.strip .fix{color:var(--ok)}
+.grp{margin-top:12px}
+.grp h3{font-size:12px;margin:0 0 6px;color:var(--soft);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;min-width:44px;font-size:15px}
+.opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.opts .he{font-size:22px;padding:2px 6px}
+.acts{display:flex;gap:10px;margin-top:14px}
+.acts button{flex:1;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;min-height:50px;background:var(--acc);color:#fff}
+.acts button.sec{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.verse{font-size:24px;line-height:1.9;text-align:right;margin:10px 0 4px}
+.verse mark{background:light-dark(#fff0a8,#5a4b00);color:inherit;border-radius:4px;padding:0 3px}
+.gloss{font-size:15px;color:var(--soft)}
+.gloss b{color:var(--ink)}
+.flash .front{font-size:54px;text-align:center;line-height:1.3;margin:10px 0}
+.flash .meta{font-size:13px;color:var(--soft);text-align:center}
+.flash .back{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:16px}
+.flash .back .pos{font-size:13px;color:var(--soft)}
+.bgq{font-size:21px;font-weight:700;line-height:1.3;margin:6px 0}
+.bgt{font-size:13px;color:var(--soft)}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+</style>
+<main id="main"><div class="loading" id="load">Loading drills…</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const BOOKS=['Gen','Exod','Deut','Ps','Prov','Jer','Ezek'];
+const STEMS=['Qal','Niphal','Piel','Pual','Hiphil','Hophal','Hithpael','Hishtaphel'];
+const CONJS=['Qatal','Weqatal','Yiqtol','Wayyiqtol','Jussive','Cohortative','Imperative','Participle','Passive participle','Inf. Cstr.','Inf. Abs.'];
+const PERS=['1','2','3'],GEN=['m','f','c'],NUM=[['s','sg'],['p','pl'],['d','du']];
+let V=null,W=null,B=null;
+
+/* ---------- progress: weights per item; missed items come back more often ---------- */
+const KEY='exg-progress-v1';
+let P={verbs:{},vocab:{},bg:{}};
+try{const s=localStorage.getItem(KEY);if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}
+let db=null,uid=null,saveT=null;
+function save(deck){
+  try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}
+  if(db&&uid){clearTimeout(saveT);saveT=setTimeout(()=>{for(const d of ['verbs','vocab','bg'])db.doc(`data/users/${uid}/${d}`).set({p:JSON.stringify(P[d])}).catch(()=>{})},2500)}
+}
+function mark(deck,k,right){
+  const s=P[deck][k]||[1,0,0];s[1]++;if(right){s[2]++;s[0]=Math.max(.25,s[0]/2)}else s[0]=Math.min(12,s[0]*2+2);
+  P[deck][k]=s;save(deck);stats();
+}
+const recent={verbs:[],vocab:[],bg:[]};
+function pick(deck,pool,keyOf){
+  if(!pool.length)return null;
+  const rc=recent[deck];let tot=0;const ws=pool.map(x=>{const k=keyOf(x);let w=(P[deck][k]||[1])[0];if(rc.includes(k))w*=.02;tot+=w;return w});
+  let r=Math.random()*tot,i=0;for(;i<pool.length-1;i++){r-=ws[i];if(r<=0)break}
+  const k=keyOf(pool[i]);rc.push(k);if(rc.length>Math.min(12,pool.length-1))rc.shift();return pool[i];
+}
+function stats(){
+  const d=P.verbs;let seen=0,right=0,miss=0;for(const k in d){seen+=d[k][1];right+=d[k][2];if(d[k][0]>1)miss++}
+  $('#stat').textContent=seen?`Parsing: ${Math.round(100*right/seen)}% right · ${miss} form${miss===1?'':'s'} to review`:'';
+}
+
+/* ---------- tabs ---------- */
+let tab='parse';
+for(const t of ['parse','vocab','bg'])$('#t-'+t).addEventListener('click',()=>{tab=t;for(const u of ['parse','vocab','bg'])$('#t-'+u).setAttribute('aria-selected',u===t);render()});
+function render(){if(!V)return;({parse:renderParse,vocab:renderVocab,bg:renderBg})[tab]()}
+
+/* ---------- parsing drill ---------- */
+let pBooks=new Set(BOOKS),cur=null,ans={},checked=false,rootOpts=[];
+const pKey=it=>it[0]+'|'+it[1];
+function nextVerb(){
+  const pool=V.items.filter(it=>pBooks.has(it[1].split(' ')[0]));
+  cur=pick('verbs',pool,pKey);ans={};checked=false;
+  if(cur){const d=(V.distract[cur[8]]||[]).slice();rootOpts=shuffle([cur[8],...shuffle(d).slice(0,3)])}
+  renderParse();
+}
+function chips(sel,all,cb){return all.map(b=>`<button aria-pressed="${sel.has(b)}" data-b="${b}">${b}</button>`).join('')}
+function renderParse(){
+  if(!cur){$('#main').innerHTML='<p class="loading">No forms in this selection.</p>';return}
+  const it=cur,[form,ref,pos,stem,conj,p,g,n,root,gl,note]=it;
+  const want={stem,conj,p,g,n,root};
+  const lab={stem:ans.stem,conj:ans.conj,pgn:(ans.p||'')+(ans.g||'')+(ans.n||''),root:ans.root};
+  let strip;
+  if(!checked){
+    const parts=[ans.stem,ans.conj,lab.pgn,ans.root&&`<span class="he">${esc(ans.root)}</span>`].filter(Boolean);
+    strip=parts.length?parts.map(x=>x.startsWith?.('<')?x:esc(x)).join(' · '):'<span class="ph">Tap your parsing below</span>';
+  }else{
+    const seg=(k,shown,right)=>{const a=ans[k]||'';if(a===right&&!a)return '';return a===right?`<span>${shown(a)}</span>`:`<span><span class="x">${shown(a)||'—'}</span> <span class="fix">${shown(right)||'—'}</span></span>`};
+    const id=x=>esc(x);const heb=x=>x?`<span class="he">${esc(x)}</span>`:'';
+    strip=[seg('stem',id,stem),seg('conj',id,conj),seg('p',id,p),seg('g',id,g),seg('n',id,n),seg('root',heb,root)].join('');
+  }
+  const ok=checked&&Object.keys(want).every(k=>(ans[k]||'')===want[k]);
+  const btns=(k,list)=>`<div class="opts">${list.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<button data-k="${k}" data-v="${esc(v)}" aria-pressed="${ans[k]===v}" ${k==='root'?'class="he"':''}>${esc(t)}</button>`}).join('')}</div>`;
+  let res='';
+  if(checked){
+    const words=V.verses[ref]||[];
+    const verse=words.map((w,i)=>i===pos?`<mark>${esc(w)}</mark>`:esc(w)).join(' ').replace(/־ /g,'־');
+    const g2=String(gl).replace(/^(Qal|Pi\.|Pu\.|Hi\.|Ho\.|Ni\.|Hith\.|Hishtaphel|Polel)( pass\. ptc\.| ptc\.)?\s*/,'');
+    res=`<div class="verse he">${verse}</div><div class="gloss"><b class="he">${esc(root)}</b> ${esc(g2)}${note?` · stem named ${esc(note.replace(/[()]/g,''))} in the grammars, drilled as ${esc(stem)}`:''}</div>`;
+  }
+  $('#main').innerHTML=`
+  <div class="chips" id="pb"><button aria-pressed="${pBooks.size===BOOKS.length}" data-b="all">All books</button>${chips(pBooks.size===BOOKS.length?new Set():pBooks,BOOKS)}</div>
+  <div class="card">
+    <div class="ref">${esc(ref)}</div>
+    <div class="form he">${esc(form)}</div>
+    <div class="strip ${checked?(ok?'ok':'bad'):''}" aria-live="polite">${strip}</div>
+    ${checked?`${res}<div class="acts"><button id="next">Next form</button></div></div>`:`<div class="grp"><h3>Stem</h3>${btns('stem',STEMS)}</div>
+    <div class="grp"><h3>Conjugation</h3>${btns('conj',CONJS)}</div>
+    <div class="grp"><h3>Person</h3>${btns('p',PERS)}</div>
+    <div class="grp"><h3>Gender</h3>${btns('g',GEN)}</div>
+    <div class="grp"><h3>Number</h3>${btns('n',NUM)}</div>
+    <div class="grp"><h3>Root</h3>${btns('root',rootOpts)}</div>
+    <div class="acts"><button class="sec" id="clear">Clear</button><button id="check">Check</button></div>
+    <p class="hint">Leave a row empty when it does not apply to the form.</p>
+  </div>`}`;
+  $('#pb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.b;
+    if(v==='all')pBooks=new Set(BOOKS);else{if(pBooks.size===BOOKS.length)pBooks=new Set([v]);else{pBooks.has(v)?pBooks.delete(v):pBooks.add(v);if(!pBooks.size)pBooks=new Set(BOOKS)}}nextVerb()});
+  if(!checked){
+    for(const b of document.querySelectorAll('.opts button'))b.addEventListener('click',()=>{const k=b.dataset.k,v=b.dataset.v;ans[k]=ans[k]===v?undefined:v;renderParse()});
+    $('#clear').addEventListener('click',()=>{ans={};renderParse()});
+    $('#check').addEventListener('click',()=>{checked=true;const right=Object.keys(want).every(k=>(ans[k]||'')===want[k]);mark('verbs',pKey(cur),right);renderParse()});
+  }else $('#next').addEventListener('click',nextVerb);
+}
+
+/* ---------- vocabulary ---------- */
+let vBooks=new Set(BOOKS),hideCommon=true,showNames=false,vcur=null,vshow=false;
+const vKey=w=>w[6];
+function vPool(){return W.filter(w=>w[4].some(b=>vBooks.has(b))&&(!hideCommon||w[3]<500)&&(showNames||w[1]!=='name'))}
+function nextVocab(){vcur=pick('vocab',vPool(),vKey);vshow=false;renderVocab()}
+function renderVocab(){
+  if(!vcur)vcur=pick('vocab',vPool(),vKey);
+  const pool=vPool().length;
+  const w=vcur;
+  $('#main').innerHTML=`
+  <div class="chips" id="vb"><button aria-pressed="${vBooks.size===BOOKS.length}" data-b="all">All books</button>${chips(vBooks.size===BOOKS.length?new Set():vBooks,BOOKS)}</div>
+  <div class="row-opt"><label><input type="checkbox" id="hc" ${hideCommon?'checked':''}> Hide common words (500+ in the OT)</label><label><input type="checkbox" id="sn" ${showNames?'checked':''}> Include names</label><span>${pool} words</span></div>
+  ${w?`<div class="card flash"><div class="meta">${esc(w[4].join(' · '))}</div><div class="front he">${esc(w[0])}</div>
+    ${vshow?`<div class="back"><div class="pos">${esc(w[1])} · ${esc(w[3])}× in the OT · ${esc(w[5])}× in your chapters</div><div>${esc(w[2])}</div></div>
+    <div class="acts"><button class="sec" id="miss">Missed it</button><button id="knew">Knew it</button></div>`:`<div class="acts"><button id="show">Show meaning</button></div>`}</div>`:'<p class="loading">No words in this selection.</p>'}`;
+  $('#vb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.b;
+    if(v==='all')vBooks=new Set(BOOKS);else{if(vBooks.size===BOOKS.length)vBooks=new Set([v]);else{vBooks.has(v)?vBooks.delete(v):vBooks.add(v);if(!vBooks.size)vBooks=new Set(BOOKS)}}nextVocab()});
+  $('#hc').addEventListener('change',e=>{hideCommon=e.target.checked;nextVocab()});
+  $('#sn').addEventListener('change',e=>{showNames=e.target.checked;nextVocab()});
+  if(!w)return;
+  if(!vshow)$('#show').addEventListener('click',()=>{vshow=true;renderVocab()});
+  else{$('#knew').addEventListener('click',()=>{mark('vocab',vKey(w),true);nextVocab()});$('#miss').addEventListener('click',()=>{mark('vocab',vKey(w),false);nextVocab()})}
+}
+
+/* ---------- background ---------- */
+let bCh=null,bcur=null,bshow=false;
+const bKey=c=>c[0]+'|'+c[2];
+function chapters(){return [...new Set(B.map(c=>c[0]))]}
+function bPool(){return B.filter(c=>!bCh||c[0]===bCh)}
+function nextBg(){bcur=pick('bg',bPool(),bKey);bshow=false;renderBg()}
+function renderBg(){
+  if(!bcur)bcur=pick('bg',bPool(),bKey);
+  const c=bcur;
+  $('#main').innerHTML=`
+  <div class="chips" id="bb"><button aria-pressed="${!bCh}" data-b="">All chapters</button>${chapters().map(x=>`<button aria-pressed="${bCh===x}" data-b="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <p class="hint" style="margin-top:0">From your background papers. Psalms 4–5, 124, Proverbs, Jeremiah and Ezekiel will be added as those papers are finished.</p>
+  ${c?`<div class="card flash"><div class="bgt">${esc(c[0])} · ${esc(c[1])}</div><div class="bgq">${esc(c[2])}</div>
+  ${bshow?`<div class="back">${esc(c[3])}</div><div class="acts"><button class="sec" id="miss">Review again</button><button id="knew">Knew it</button></div>`:`<p class="hint">Recall what you know about this, then check.</p><div class="acts"><button id="show">Show notes</button></div>`}</div>`:''}`;
+  $('#bb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bCh=b.dataset.b||null;nextBg()});
+  if(!c)return;
+  if(!bshow)$('#show').addEventListener('click',()=>{bshow=true;renderBg()});
+  else{$('#knew').addEventListener('click',()=>{mark('bg',bKey(c),true);nextBg()});$('#miss').addEventListener('click',()=>{mark('bg',bKey(c),false);nextBg()})}
+}
+
+/* ---------- load ---------- */
+Promise.all(['verbs.json','vocab.json','bg.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()})))
+.then(([v,w,b])=>{V=v;W=w;B=b;stats();nextVerb()})
+.catch(()=>{$('#load').textContent='The drill data could not load. Please reload the page.'});
+
+(async()=>{
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!d||!u)return;const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    for(const k of ['verbs','vocab','bg']){
+      const snap=await Promise.race([db.doc(`data/users/${uid}/${k}`).get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]).catch(()=>null);
+      if(snap&&snap.exists){const remote=JSON.parse(snap.data().p||'{}');for(const key in remote){const a=P[k][key];if(!a||remote[key][1]>a[1])P[k][key]=remote[key]}}
+    }
+    try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}
+    stats();
+  }catch(e){}
+})();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
