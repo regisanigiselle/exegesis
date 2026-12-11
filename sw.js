@@ -1,4 +1,4 @@
-const V='exegesis-v3';
+const V='exegesis-v4';
 const FILES=['./','index.html','manifest.json','verbs.json','vocab.json','bg.json','text.json',
  'icon-192.png','icon-512.png',
  'fonts/hebrew-400.woff2','fonts/hebrew-600.woff2',
